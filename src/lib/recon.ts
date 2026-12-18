@@ -62,10 +62,12 @@ export function buildReconSummary(input: ReconSummaryInput) {
     {
       step: 1,
       title: "Unpaid 402 contract verification",
-      status: input.genesisProbe.ok && input.tokenKioskProbe.ok ? "verified_live" : "pending_operator_input",
+      status: input.genesisProbe.ok && input.tokenKioskProbe.ok && payToMatch ? "verified_live" : "pending_operator_input",
       detail:
         input.genesisProbe.ok && input.tokenKioskProbe.ok
-          ? `Genesis402 payTo=${liveGenesisPayTo} (${payToMatch ? "matches UnyKorn Treasury" : "MISMATCH"}) | Token Kiosk payTo=${liveKioskPayTo} (${kioskLanes} lanes)`
+          ? payToMatch
+            ? `Genesis402 payTo=${liveGenesisPayTo} (matches UnyKorn Treasury) | Token Kiosk payTo=${liveKioskPayTo} (${kioskLanes} lanes)`
+            : `MISMATCH: Genesis402 live payTo=${liveGenesisPayTo} != expected ${UNYKORN_TREASURY_PAYTO}; halt sweeps and inspect Worker/DNS.`
           : "One or more unpaid rail probes failed; inspect /api/status before reconciling.",
     },
     {

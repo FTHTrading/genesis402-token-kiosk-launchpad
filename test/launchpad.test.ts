@@ -13,6 +13,7 @@ import {
   parseAtomicMicroUsdc,
   parseUsdToMicroUsdc,
 } from "../src/lib/money.ts";
+import { buildReconSummary } from "../src/lib/recon.ts";
 import {
   TOKEN_KIOSK_LANES,
   probeCheckBeforeTopup,
@@ -178,9 +179,12 @@ describe("x402 probes and Launchpad HTTP server", () => {
   });
 
   test("HTTP server serves static assets and all JSON API endpoints", async () => {
-    for (const p of ["/", "/one-pager", "/one-pager.html", "/styles.css", "/app.js"]) {
+    for (const p of ["/", "/one-pager", "/one-pager.html", "/one-pager.js", "/styles.css", "/app.js"]) {
       const r = await fetch(baseUrl + p);
       assert.equal(r.status, 200, p);
+      assert.equal(r.headers.get("x-content-type-options"), "nosniff");
+      assert.equal(r.headers.get("x-frame-options"), "DENY");
+      assert.ok(r.headers.get("content-security-policy"));
     }
 
     const onePagerHtml = await (await fetch(baseUrl + "/one-pager")).text();
@@ -299,7 +303,53 @@ describe("x402 probes and Launchpad HTTP server", () => {
 
     const opRes = await handleWorkerRequest(new Request("https://console.genesis402.com/one-pager"), env);
     assert.equal(opRes.status, 200);
+    assert.equal(opRes.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(opRes.headers.get("x-frame-options"), "DENY");
+    assert.ok(opRes.headers.get("content-security-policy"));
     assert.deepEqual(seenAssets, ["/one-pager.html"]);
+
+    // Oversized POST body without Content-Length must stream-reject cleanly with 400
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('{"amountUsd":"5.00","pad":"' + "a".repeat(20_000) + '"}'));
+        controller.close();
+      },
+    });
+    const bigReq = new Request("https://console.genesis402.com/api/quote/topup", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: stream,
+      duplex: "half",
+    } as RequestInit);
+    const bigRes = await handleWorkerRequest(bigReq, env);
+    assert.equal(bigRes.status, 400);
+  });
+
+  test("buildReconSummary requires payToMatch before marking Step 1 verified_live", () => {
+    const mismatch = buildReconSummary({
+      genesisProbe: {
+        ok: true,
+        quote: {
+          payTo: "0x000000000000000000000000000000000000dead",
+          network: "eip155:8453",
+          atomic: "10000",
+          usdFormatted: "$0.01",
+        },
+      },
+      tokenKioskProbe: {
+        ok: true,
+        quote: {
+          payTo: KIOSK_PAY_TO,
+          network: "eip155:8453",
+          atomic: "5000000",
+          usdFormatted: "$5.00",
+        },
+        lanes: [],
+      },
+    });
+    assert.equal(mismatch.collectors.payToMatch, false);
+    assert.equal(mismatch.checklist[0].status, "pending_operator_input");
+    assert.match(mismatch.checklist[0].detail, /MISMATCH/);
   });
 });
 
@@ -346,7 +396,7 @@ describe("automated provider scaffolder end-to-end", () => {
 describe("UI & secret hygiene", () => {
   test("public UI contains zero emojis", () => {
     const emojiRe = /\p{Extended_Pictographic}/u;
-    for (const f of ["public/index.html", "public/one-pager.html", "public/styles.css", "public/app.js"]) {
+    for (const f of ["public/index.html", "public/one-pager.html", "public/one-pager.js", "public/styles.css", "public/app.js"]) {
       const txt = fs.readFileSync(path.join(ROOT, f), "utf8");
       assert.equal(emojiRe.test(txt), false, `${f} must not contain emojis`);
     }
