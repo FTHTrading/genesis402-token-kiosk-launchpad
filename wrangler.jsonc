@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "genesis402-operator-console",
+  "main": "src/worker.ts",
+  "account_id": "07bcc4a189ef176261b818409c95891f",
+  "compatibility_date": "2026-12-17",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "routes": [
+    {
+      "pattern": "console.genesis402.com",
+      "custom_domain": true
+    }
+  ]
+}

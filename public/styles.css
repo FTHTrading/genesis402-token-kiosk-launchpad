@@ -251,12 +251,33 @@ input {
 }
 
 .btn {
+  display: inline-block;
+  text-decoration: none;
   cursor: pointer;
   border: 1px solid transparent;
   border-radius: 9px;
   padding: 0.6rem 1rem;
   font-size: 0.86rem;
   font-weight: 650;
+}
+
+.clean-list {
+  margin: 0.65rem 0 0 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.38rem;
+  font-size: 0.86rem;
+}
+
+.price-tag {
+  font-size: 1.65rem;
+  font-weight: 750;
+  color: var(--accent);
+  margin: 0.35rem 0 0.5rem 0;
+}
+
+.featured-tier {
+  border-color: var(--accent);
 }
 
 .btn-primary {

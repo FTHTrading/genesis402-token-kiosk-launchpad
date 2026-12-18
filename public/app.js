@@ -196,6 +196,45 @@ function escapeHtml(s) {
     .replace(/"/g, "&quot;");
 }
 
+async function loadRecon() {
+  const out = document.getElementById("reconOutput");
+  out.textContent = "Probing live collectors and building read-only BitGo/Paxos recon checklist...";
+  const res = await fetch("/api/recon/summary");
+  const data = await res.json();
+  const c = data.collectors;
+  const s = data.settlementTargets;
+  const stepsHtml = data.checklist
+    .map(
+      (item) => `
+      <tr>
+        <td>${item.step}</td>
+        <td>${escapeHtml(item.title)}</td>
+        <td><span class="status-badge ${item.status === "verified_live" ? "ok" : "warn"}">${escapeHtml(item.status)}</span></td>
+        <td>${escapeHtml(item.detail)}</td>
+      </tr>`
+    )
+    .join("");
+  out.innerHTML = `
+    <div style="margin-bottom:0.75rem">
+      <strong>Mode:</strong> <code>${escapeHtml(data.mode)}</code> ·
+      <strong>Genesis402 payTo Match:</strong> <code>${c.payToMatch ? "TRUE" : "FALSE"}</code> (<code>${escapeHtml(c.genesis402PayToLive || "unavailable")}</code>) ·
+      <strong>BitGo Target:</strong> <code>${escapeHtml(s.bitgoEnterpriseUsdc)}</code> ·
+      <strong>Paxos Ref:</strong> <code>${escapeHtml(s.paxosOfframpRef)}</code>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Recon Step</th><th>Status</th><th>Detail</th></tr></thead>
+        <tbody>${stepsHtml}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+document.getElementById("refreshReconBtn").addEventListener("click", () => {
+  loadRecon().catch((err) => console.error(err));
+});
+
 loadStatus().catch((err) => console.error(err));
 loadBalance(document.getElementById("walletInput").value.trim()).catch((err) => console.error(err));
 loadBenchmarks().catch((err) => console.error(err));
+loadRecon().catch((err) => console.error(err));

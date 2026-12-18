@@ -12,6 +12,8 @@ Requires **Node.js 22.18+** (uses Node's native TypeScript execution with zero r
 
 | Platform / Mode | 1-Click Command | What It Does |
 |---|---|---|
+| **Live Hosted Console** | `https://console.genesis402.com` | Cloudflare Worker edge deployment of this Launchpad (unpaid probes only, zero keys). |
+| **SKU One-Pager ($2,500)** | `https://console.genesis402.com/one-pager` | Managed Console + Adapter Generation commercial one-pager (`$499` / `$2,500` / `$7,500`). |
 | **Windows (PowerShell)** | `.\start.ps1` | Checks Node `>=22.18`, installs dev dependencies if missing, runs `npm test`, starts the Launchpad on `http://127.0.0.1:4020`, and opens your browser. Pass `-NoBrowser` for headless runs. |
 | **macOS / Linux** | `./start.sh` | Same automated check, test gate, server start on `http://127.0.0.1:4020`, and browser launch (`--no-browser` supported). |
 | **Direct Node** | `npm start` | Launches `node src/server.ts` immediately on `http://127.0.0.1:4020`. |
@@ -54,7 +56,9 @@ flowchart LR
 - [2026-12-17 Benchmark Ledger](docs/BENCHMARKS-2026-12-17.md) — Recorded 9-model × 15-prompt benchmark results (`$0.15` total spend), findings, and CLI reproduction guide.
 - [x402 v2 Protocol Specification](docs/X402-PROTOCOL.md) — Payment header encoding, ERC-3009 vs Permit2 validation, guarded fetch rules, MPP refusal, and post-send ambiguity handling.
 - [Future Provider Playbook](docs/PROVIDER-PLAYBOOK.md) — How to generate, verify, audit, and submit any new x402 provider adapter in minutes.
-- [Security Invariants](docs/SECURITY-INVARIANTS.md) — Non-custodial rails-not-vaults boundary, integer-only `bigint` financial math, zero-key storage, and CI gates.
+- [Security Invariants](docs/SECURITY-INVARIANTS.md) — Non-custodial rails-not-vaults rules, integer-only `bigint` financial math, zero-key storage, and CI gates.
+- [Operator Console SKU One-Pager](docs/SKU-OPERATOR-CONSOLE-ONE-PAGER.md) — `$499` / `$2,500` / `$7,500` packaging and drop-in cards for `hire.unykorn.ai` and `launch.unykorn.org`.
+- [BitGo & Paxos Daily Recon Checklist](docs/BITGO-RECON-CHECKLIST.md) — Read-only x402 service-fee inflow reconciliation for `0x7d9a65d06dcc435a52D5880C6310Bd6E96c156DB`.
 - [Operations Runbook](docs/RUNBOOK.md) — Local startup, Docker, Codespaces, live unpaid contract monitoring, and troubleshooting.
 
 ---

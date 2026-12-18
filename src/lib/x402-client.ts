@@ -80,7 +80,10 @@ function isRedirect(res: Response): boolean {
 function b64json(s: string | null): unknown {
   if (!s) return null;
   try {
-    return JSON.parse(Buffer.from(s, "base64").toString("utf8"));
+    const bin = atob(s);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     return null;
   }

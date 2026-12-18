@@ -21,6 +21,7 @@ import {
   probeWalletBalance,
 } from "../src/lib/x402-client.ts";
 import { createServer } from "../src/server.ts";
+import { handleWorkerRequest } from "../src/worker.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64");
@@ -177,14 +178,25 @@ describe("x402 probes and Launchpad HTTP server", () => {
   });
 
   test("HTTP server serves static assets and all JSON API endpoints", async () => {
-    for (const p of ["/", "/styles.css", "/app.js"]) {
+    for (const p of ["/", "/one-pager", "/one-pager.html", "/styles.css", "/app.js"]) {
       const r = await fetch(baseUrl + p);
       assert.equal(r.status, 200, p);
     }
 
+    const onePagerHtml = await (await fetch(baseUrl + "/one-pager")).text();
+    assert.match(onePagerHtml, /\$2,500/);
+    assert.match(onePagerHtml, /\$7,500/);
+
     const status = await (await fetch(baseUrl + "/api/status")).json();
     assert.equal(status.genesis402.ok, true);
     assert.equal(status.tokenKiosk.ok, true);
+
+    const recon = await (await fetch(baseUrl + "/api/recon/summary")).json();
+    assert.equal(recon.mode, "read_only_checklist");
+    assert.equal(recon.automatedWithdrawalsEnabled, false);
+    assert.equal(recon.clientFundsHeld, false);
+    assert.equal(recon.collectors.payToMatch, true);
+    assert.equal(recon.checklist.length, 5);
 
     const quote = await (
       await fetch(baseUrl + "/api/quote/topup", {
@@ -221,6 +233,73 @@ describe("x402 probes and Launchpad HTTP server", () => {
     ).json();
     assert.equal(preview.ok, true);
     assert.equal(preview.files.length, 9);
+  });
+
+  test("Cloudflare Worker handler serves all API routes, recon, and /one-pager rewrite", async () => {
+    const seenAssets: string[] = [];
+    const env = {
+      GENESIS402_ORIGIN: fakes.g402Origin,
+      TOKEN_KIOSK_ORIGIN: fakes.kioskOrigin,
+      BITGO_BASE_USDC_DEPOSIT_ADDRESS: "0x1111111111111111111111111111111111111111",
+      PAXOS_ACCOUNT_REF: "PAXOS-TEST-01",
+      ASSETS: {
+        async fetch(req: Request | string) {
+          const u = typeof req === "string" ? req : req.url;
+          seenAssets.push(new URL(u).pathname);
+          return new Response("ok-asset", { status: 200 });
+        },
+      },
+    };
+
+    const stRes = await handleWorkerRequest(new Request("https://console.genesis402.com/api/status"), env);
+    assert.equal(stRes.status, 200);
+    const stJson = await stRes.json();
+    assert.equal(stJson.genesis402.ok, true);
+    assert.equal(stJson.tokenKiosk.ok, true);
+
+    const qRes = await handleWorkerRequest(
+      new Request("https://console.genesis402.com/api/quote/topup", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ amountUsd: "5.00" }),
+      }),
+      env
+    );
+    assert.equal(qRes.status, 200);
+    assert.equal((await qRes.json()).paid, false);
+
+    const bRes = await handleWorkerRequest(
+      new Request(`https://console.genesis402.com/api/balance?wallet=${WALLET}`),
+      env
+    );
+    assert.equal(bRes.status, 200);
+    assert.equal((await bRes.json()).availableMicroUsdc, "4847848");
+
+    const bmRes = await handleWorkerRequest(new Request("https://console.genesis402.com/api/benchmarks"), env);
+    assert.equal(bmRes.status, 200);
+    assert.equal((await bmRes.json()).results.length, 9);
+
+    const scRes = await handleWorkerRequest(
+      new Request("https://console.genesis402.com/api/scaffold/preview", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ slug: "demo-rail", displayName: "Demo Rail", origin: "https://api.demo.example" }),
+      }),
+      env
+    );
+    assert.equal(scRes.status, 200);
+    assert.equal((await scRes.json()).files.length, 9);
+
+    const rcRes = await handleWorkerRequest(new Request("https://console.genesis402.com/api/recon/summary"), env);
+    assert.equal(rcRes.status, 200);
+    const rcJson = await rcRes.json();
+    assert.equal(rcJson.collectors.payToMatch, true);
+    assert.equal(rcJson.settlementTargets.bitgoEnterpriseUsdc, "0x1111111111111111111111111111111111111111");
+    assert.equal(rcJson.settlementTargets.paxosOfframpRef, "PAXOS-TEST-01");
+
+    const opRes = await handleWorkerRequest(new Request("https://console.genesis402.com/one-pager"), env);
+    assert.equal(opRes.status, 200);
+    assert.deepEqual(seenAssets, ["/one-pager.html"]);
   });
 });
 
@@ -267,7 +346,7 @@ describe("automated provider scaffolder end-to-end", () => {
 describe("UI & secret hygiene", () => {
   test("public UI contains zero emojis", () => {
     const emojiRe = /\p{Extended_Pictographic}/u;
-    for (const f of ["public/index.html", "public/styles.css", "public/app.js"]) {
+    for (const f of ["public/index.html", "public/one-pager.html", "public/styles.css", "public/app.js"]) {
       const txt = fs.readFileSync(path.join(ROOT, f), "utf8");
       assert.equal(emojiRe.test(txt), false, `${f} must not contain emojis`);
     }

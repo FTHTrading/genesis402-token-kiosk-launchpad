@@ -15,7 +15,8 @@ import {
   probeWalletBalance,
   serializeBigIntJson,
 } from "./lib/x402-client.ts";
-import { buildProviderFiles } from "../scripts/scaffold-provider.mjs";
+import { buildReconSummary } from "./lib/recon.ts";
+import { buildProviderFiles } from "./lib/scaffold-core.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC_DIR = path.join(ROOT, "public");
@@ -88,6 +89,9 @@ export function createServer(opts: LaunchpadServerOptions = {}): http.Server {
     if (method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
       return sendStatic(res, path.join(PUBLIC_DIR, "index.html"), "text/html; charset=utf-8");
     }
+    if (method === "GET" && (url.pathname === "/one-pager" || url.pathname === "/one-pager.html")) {
+      return sendStatic(res, path.join(PUBLIC_DIR, "one-pager.html"), "text/html; charset=utf-8");
+    }
     if (method === "GET" && url.pathname === "/styles.css") {
       return sendStatic(res, path.join(PUBLIC_DIR, "styles.css"), "text/css; charset=utf-8");
     }
@@ -158,6 +162,23 @@ export function createServer(opts: LaunchpadServerOptions = {}): http.Server {
       } catch (err) {
         return sendJson(res, 400, { ok: false, error: err instanceof Error ? err.message : String(err) });
       }
+    }
+
+    if (method === "GET" && url.pathname === "/api/recon/summary") {
+      const [genesisProbe, tokenKioskProbe] = await Promise.all([
+        probeGenesis402({ origin: genesisOrigin, fetch: baseFetch }),
+        probeTokenKiosk({ origin: tokenKioskOrigin, amountMicroUsdc: 5_000_000n, fetch: baseFetch }),
+      ]);
+      return sendJson(
+        res,
+        200,
+        buildReconSummary({
+          genesisProbe,
+          tokenKioskProbe,
+          bitgoDepositAddress: process.env.BITGO_BASE_USDC_DEPOSIT_ADDRESS,
+          paxosAccountRef: process.env.PAXOS_ACCOUNT_REF,
+        })
+      );
     }
 
     return sendJson(res, 404, { ok: false, error: "Route not found" });
