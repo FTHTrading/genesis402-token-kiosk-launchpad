@@ -1,0 +1,9 @@
+services:
+  launchpad:
+    build: .
+    ports:
+      - "4020:4020"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "4020"
+    restart: unless-stopped

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-theme="alabaster">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Genesis402 x GAIB Token Kiosk — Launchpad &amp; x402 Contract Console</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="brand-mark">G402</div>
+      <div>
+        <h1>Genesis402 x GAIB Token Kiosk Launchpad</h1>
+        <p class="subtitle">Unpaid x402 v2 contract inspection, integer micro-USDC math, recorded benchmarks, and 1-click provider scaffolding</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="pill">Rails, Not Vaults</span>
+      <span class="pill">Unpaid Probes Only</span>
+      <button id="themeToggle" class="btn btn-secondary" type="button">Theme: Alabaster</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel glass">
+      <div class="panel-head">
+        <div>
+          <h2>1. Live Rail Health &amp; Discovery</h2>
+          <p class="muted">Real-time unpaid probes against <code>twin.unykorn.org</code> and <code>api-token-kiosk.gaib.ai</code>.</p>
+        </div>
+        <button id="refreshStatusBtn" class="btn btn-primary" type="button">Refresh Live Probes</button>
+      </div>
+      <div id="statusGrid" class="grid-2">
+        <article class="subcard">
+          <div class="subcard-head">
+            <h3>Genesis402 Rail</h3>
+            <span id="g402Badge" class="status-badge">Loading</span>
+          </div>
+          <dl id="g402Metrics" class="kv"></dl>
+        </article>
+        <article class="subcard">
+          <div class="subcard-head">
+            <h3>GAIB Token Kiosk</h3>
+            <span id="tkBadge" class="status-badge">Loading</span>
+          </div>
+          <dl id="tkMetrics" class="kv"></dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel glass">
+      <div class="panel-head">
+        <div>
+          <h2>2. Check-Before-You-Pay x402 Handshake Lab</h2>
+          <p class="muted">Executes unpaid <code>POST /v1/topup</code>, extracts <code>payTo</code>, and runs unpaid Genesis402 <code>POST /check/address</code> ($0.01 quote).</p>
+        </div>
+      </div>
+      <form id="quoteForm" class="inline-form">
+        <label>
+          Top-Up Amount (USD, integer micro-USDC &gt;= 1.00)
+          <input id="amountUsdInput" name="amountUsd" type="text" value="5.00" required />
+        </label>
+        <button class="btn btn-primary" type="submit">Run Unpaid 402 Handshake</button>
+      </form>
+      <div id="quoteOutput" class="result-box">Submit an amount to inspect all 4 Token Kiosk lanes and the composed Genesis402 payee check quote.</div>
+    </section>
+
+    <section class="panel glass">
+      <div class="panel-head">
+        <div>
+          <h2>3. Public Wallet Balance Inspector</h2>
+          <p class="muted">Queries public <code>GET /v1/balance/{wallet}</code> (zero authentication, exact integer micro-USDC).</p>
+        </div>
+      </div>
+      <form id="balanceForm" class="inline-form">
+        <label class="grow">
+          Wallet Address (EVM 0x...)
+          <input id="walletInput" name="wallet" type="text" value="0x14B444dFCC6b518a8AcA42d11A91476035E42c40" required />
+        </label>
+        <button class="btn btn-primary" type="submit">Check Balance</button>
+      </form>
+      <div id="balanceOutput" class="result-box">Loading public wallet balance...</div>
+    </section>
+
+    <section class="panel glass">
+      <div class="panel-head">
+        <div>
+          <h2>4. Recorded Benchmark Ledger (2026-12-17)</h2>
+          <p class="muted" id="benchMeta">Historical recorded benchmark: 9 models x 15 prompts = 135 calls ($0.15 total spend of $5.00 test credit).</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="benchTable">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Score</th>
+              <th>Median Latency</th>
+              <th>Status</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel glass">
+      <div class="panel-head">
+        <div>
+          <h2>5. Automated Future Provider Scaffolder</h2>
+          <p class="muted">Generate a complete, zero-dependency x402 adapter package (<code>bigint</code> micro-USDC, guarded fetch, tests, README) for any future rail.</p>
+        </div>
+      </div>
+      <form id="scaffoldForm" class="grid-3">
+        <label>
+          Provider Slug
+          <input id="slugInput" name="slug" type="text" value="acme-x402" required />
+        </label>
+        <label>
+          Display Name
+          <input id="displayInput" name="displayName" type="text" value="Acme x402 Gateway" required />
+        </label>
+        <label>
+          Origin URL
+          <input id="originInput" name="origin" type="text" value="https://api.acme-x402.example" required />
+        </label>
+        <div class="full-row">
+          <button class="btn btn-primary" type="submit">Preview Generated Adapter</button>
+        </div>
+      </form>
+      <div id="scaffoldOutput" class="result-box">Click "Preview Generated Adapter" to inspect the 1-click CLI command and generated files.</div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Genesis402 by UnyKorn · UnyKorn LLC (Wyoming) · kevan@unykorn.org</span>
+    <span>FTHTrading/genesis402-plugins PR #18 merged (`7de78bf`)</span>
+  </footer>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

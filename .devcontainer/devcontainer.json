@@ -1,0 +1,11 @@
+{
+  "name": "Genesis402 x Token Kiosk Launchpad",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "forwardPorts": [4020],
+  "postCreateCommand": "npm install --no-audit --no-fund && npm test",
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint"]
+    }
+  }
+}

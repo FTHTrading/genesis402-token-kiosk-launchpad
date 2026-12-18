@@ -1,0 +1,103 @@
+{
+  "kind": "recorded_historical_benchmark",
+  "recorded_at": "2026-12-17",
+  "source_note": "Recorded benchmark results from the 2026-12-17 run against https://api-token-kiosk.gaib.ai/v1 using the $5.00 test credit redeemed via headless Base SIWE.",
+  "suite": {
+    "models_tested": 9,
+    "prompts_per_model": 15,
+    "total_calls": 135,
+    "breakdown": {
+      "structured_extraction": 5,
+      "concise_summary": 5,
+      "en_to_es_translation": 5
+    },
+    "max_tokens_final": 1500,
+    "total_spend_usd_approx": "0.15",
+    "promo_credit_usd": "5.00",
+    "remaining_after_run_usd_approx": "4.85"
+  },
+  "smoke_test": {
+    "task": "Single 8-field JSON structured extraction across 9 models",
+    "passed_models": 8,
+    "total_models": 9,
+    "fast_model_latency_range_s": "1.7 - 2.2",
+    "auto_router_target": "deepseek-v4.1-flash-1017-free",
+    "auto_router_latency_s": "10",
+    "cost_usd": "< 0.01",
+    "note": "inkling-2-mini hit its 300-token cap before closing JSON on the initial smoke pass; fixed at max_tokens=1500."
+  },
+  "results": [
+    {
+      "model": "qwen4-35b-a3b",
+      "score": "15/15 (100/100)",
+      "median_latency_s": null,
+      "cost_note": "~$0.001 for all 15 calls",
+      "status": "passed",
+      "notes": "15/15 once max_tokens=1500 (at 400 tokens, hidden reasoning occasionally left output empty)."
+    },
+    {
+      "model": "inkling-2-mini",
+      "score": "15/15 (100/100)",
+      "median_latency_s": null,
+      "cost_note": "~$0.001 for all 15 calls",
+      "status": "passed",
+      "notes": "15/15 once max_tokens=1500 (at 300-400 tokens, hidden reasoning consumed output budget)."
+    },
+    {
+      "model": "deepseek-v4.1-flash-1214",
+      "score": "99/100",
+      "median_latency_s": 1.9,
+      "cost_note": "included in $0.15 total",
+      "status": "passed",
+      "notes": "Fastest non-free tier model in the fuller run."
+    },
+    {
+      "model": "auto-cheap",
+      "score": "99/100",
+      "median_latency_s": 6.9,
+      "cost_note": "routed to deepseek-v4.1-flash-1017-free",
+      "status": "passed",
+      "notes": "Router selected deepseek-v4.1-flash-1017-free."
+    },
+    {
+      "model": "mistral-5-nano",
+      "score": "98/100",
+      "median_latency_s": 2.0,
+      "cost_note": "included in $0.15 total",
+      "status": "passed",
+      "notes": "Consistent 2.0s median latency."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "score": "97/100",
+      "median_latency_s": null,
+      "cost_note": "included in $0.15 total",
+      "status": "passed",
+      "notes": "Strong deterministic scoring across extraction, summary, and translation."
+    },
+    {
+      "model": "glm-5.4",
+      "score": "95/100",
+      "median_latency_s": null,
+      "cost_note": "included in $0.15 total",
+      "status": "passed",
+      "notes": "Passed all 3 task groups."
+    },
+    {
+      "model": "lfm-3-1.7b:free",
+      "score": "0/15",
+      "median_latency_s": null,
+      "cost_note": "$0.00",
+      "status": "rate_limited",
+      "notes": "Returned HTTP 429 'Rate limit exceeded' on all 15 calls."
+    },
+    {
+      "model": "claude-fable-5.2",
+      "score": "partial",
+      "median_latency_s": null,
+      "cost_note": "~$0.05 per-call reservation",
+      "status": "402_reservation_flagged",
+      "notes": "First few calls succeeded; subsequent sequential calls returned HTTP 402 ('would exceed your available credits given your current in-flight requests' / 'This request's maximum cost exceeds your available credits') with ~$4.85 available. Single call after pause succeeded; flagged to Hung for investigation."
+    }
+  ]
+}

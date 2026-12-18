@@ -1,0 +1,30 @@
+{
+  "name": "genesis402-token-kiosk-launchpad",
+  "version": "1.0.0",
+  "description": "1-click full-system documentation, live x402 contract launchpad, benchmark ledger, and automated provider scaffolder for Genesis402 x GAIB Token Kiosk.",
+  "private": false,
+  "type": "module",
+  "license": "MIT",
+  "author": "UnyKorn LLC <kevan@unykorn.org>",
+  "homepage": "https://genesis402.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FTHTrading/genesis402-token-kiosk-launchpad.git"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/*.test.ts",
+    "verify:live": "node scripts/verify-live.mjs",
+    "scaffold": "node scripts/scaffold-provider.mjs",
+    "bench": "node scripts/run-benchmark.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.1",
+    "typescript": "5.9.3"
+  }
+}
