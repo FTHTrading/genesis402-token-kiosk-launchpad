@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-theme="alabaster">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UnyKorn x402 Operator Console — Commercial SKU One-Pager</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="brand-mark">G402</div>
+      <div>
+        <h1>UnyKorn x402 Operator Console — SKU One-Pager</h1>
+        <p class="subtitle">White-label x402 edge console, integer micro-USDC provider scaffolder, and read-only treasury recon</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-secondary" href="/">Back to Live Console</a>
+      <button id="printBtn" class="btn btn-secondary" type="button">Print / Save PDF</button>
+      <button id="themeToggle" class="btn btn-secondary" type="button">Theme: Alabaster</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel glass hero-sku">
+      <div class="panel-head">
+        <div>
+          <span class="status-badge ok">Primary SKU — $2,500</span>
+          <h2 style="margin-top:0.55rem">Managed Operator Console + Custom Adapter Generation</h2>
+          <p class="muted">Aligns directly with UnyKorn's $2,500 x402 Paywall Setup floor. You own the code. Clients keep their own keys. Zero client funds held.</p>
+        </div>
+        <a class="btn btn-primary" href="mailto:kevan@unykorn.org?subject=UnyKorn%20x402%20Operator%20Console%20(%242%2C500)">Book $2,500 Setup</a>
+      </div>
+      <div class="grid-2">
+        <div class="subcard">
+          <h3>Included Deliverables</h3>
+          <ul class="clean-list">
+            <li>Edge-hosted Cloudflare Worker console on your custom hostname</li>
+            <li>1 custom x402 provider adapter scaffolded, typechecked, and test-verified</li>
+            <li>Integer-only <code>bigint</code> micro-USDC math and guarded <code>fetch</code> enforcement</li>
+            <li>Optional Genesis402 pre-payment <code>payTo</code> screening (<code>/check/address</code>)</li>
+            <li>Daily unpaid contract monitor and BitGo/Paxos recon checklist</li>
+          </ul>
+        </div>
+        <div class="subcard">
+          <h3>Architecture &amp; Security Guarantees</h3>
+          <ul class="clean-list">
+            <li>Zero runtime npm dependencies (pure Web Standards / Node 22+)</li>
+            <li>Never holds, reads, or asks for private keys or seed phrases</li>
+            <li>Unpaid 402 quote step always runs before any payment authorization</li>
+            <li>Supports Base (<code>eip155:8453</code>) and Arbitrum (<code>eip155:42161</code>) USDC/USDT</li>
+            <li>1-click local launchers (Windows, macOS, Linux, Docker, Codespaces)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel glass">
+      <div class="panel-head">
+        <div>
+          <h2>Commercial Pricing Tiers</h2>
+          <p class="muted">Package options for self-serve teams, managed desk deployments, and full white-label x402 edges.</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <article class="subcard">
+          <div class="subcard-head">
+            <h3>Self-Serve Launchpad Pack</h3>
+            <span class="status-badge">SKU-499</span>
+          </div>
+          <div class="price-tag">$499</div>
+          <p class="muted" style="margin-bottom:0.75rem">Full Launchpad repo, 1-click launchers, provider scaffolder CLI, recorded benchmark ledger, and architecture/security docs. (Docs-only pack: $199.)</p>
+          <a class="btn btn-secondary" href="https://buy.stripe.com/9B66oIbafg9AdWNdX49AA07" target="_blank" rel="noopener">Checkout $499</a>
+        </article>
+
+        <article class="subcard featured-tier">
+          <div class="subcard-head">
+            <h3>Managed Console + Adapter</h3>
+            <span class="status-badge ok">Primary</span>
+          </div>
+          <div class="price-tag">$2,500</div>
+          <p class="muted" style="margin-bottom:0.75rem">Hosted edge operator console + 1 custom x402 provider adapter scaffolded, unit-tested, live-probed, and handed over under your keys.</p>
+          <a class="btn btn-primary" href="mailto:kevan@unykorn.org?subject=Managed%20Operator%20Console%20%242%2C500">Order Managed Setup</a>
+        </article>
+
+        <article class="subcard">
+          <div class="subcard-head">
+            <h3>Full White-Label Edge Pack</h3>
+            <span class="status-badge warn">Enterprise</span>
+          </div>
+          <div class="price-tag">$7,500</div>
+          <p class="muted" style="margin-bottom:0.75rem">Full white-label collect rail, custom multi-provider onboarding, GEO surface, and daily BitGo Enterprise / Paxos recon integration.</p>
+          <a class="btn btn-secondary" href="https://buy.stripe.com/14A9AU1zF2iK8Ct06e9AA00" target="_blank" rel="noopener">Checkout $7,500</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>UnyKorn LLC · Wyoming · Software &amp; x402 ops infrastructure only. Not brokerage, not a security, zero client funds held.</span>
+    <span>Contact: kevan@unykorn.org · Live Console: https://console.genesis402.com</span>
+  </footer>
+
+  <script type="module">
+    const btn = document.getElementById("themeToggle");
+    const root = document.documentElement;
+    function applyTheme(t) {
+      root.setAttribute("data-theme", t);
+      localStorage.setItem("g402_theme", t);
+      btn.textContent = t === "obsidian" ? "Theme: Obsidian Copper" : "Theme: Alabaster";
+    }
+    applyTheme(localStorage.getItem("g402_theme") || "alabaster");
+    btn.addEventListener("click", () => applyTheme(root.getAttribute("data-theme") === "obsidian" ? "alabaster" : "obsidian"));
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+  </script>
+</body>
+</html>

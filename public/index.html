@@ -19,6 +19,7 @@
     <div class="topbar-actions">
       <span class="pill">Rails, Not Vaults</span>
       <span class="pill">Unpaid Probes Only</span>
+      <a class="btn btn-secondary" href="/one-pager">Operator Console SKU ($2,500)</a>
       <button id="themeToggle" class="btn btn-secondary" type="button">Theme: Alabaster</button>
     </div>
   </header>
@@ -132,6 +133,17 @@
         </div>
       </form>
       <div id="scaffoldOutput" class="result-box">Click "Preview Generated Adapter" to inspect the 1-click CLI command and generated files.</div>
+    </section>
+
+    <section class="panel glass">
+      <div class="panel-head">
+        <div>
+          <h2>6. Treasury &amp; BitGo Daily Recon (Read-Only)</h2>
+          <p class="muted">Maps live x402 service-fee <code>payTo</code> collectors to BitGo Enterprise custody and Paxos off-ramp references. Zero automated withdrawals; zero client funds held.</p>
+        </div>
+        <button id="refreshReconBtn" class="btn btn-secondary" type="button">Refresh Recon</button>
+      </div>
+      <div id="reconOutput" class="result-box">Loading read-only treasury reconciliation summary...</div>
     </section>
   </main>
 

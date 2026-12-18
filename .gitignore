@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.wrangler/
 reports/*.json
 reports/*.md
 .env
