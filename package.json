@@ -22,8 +22,8 @@
     "verify:live": "node scripts/verify-live.mjs",
     "scaffold": "node scripts/scaffold-provider.mjs",
     "bench": "node scripts/run-benchmark.mjs",
-    "deploy:dry-run": "wrangler deploy --dry-run",
-    "deploy:edge": "wrangler deploy"
+    "deploy:dry-run": "npx --yes wrangler deploy --dry-run",
+    "deploy:edge": "npx --yes wrangler deploy"
   },
   "devDependencies": {
     "@types/node": "24.19.1",

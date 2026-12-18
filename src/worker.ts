@@ -28,6 +28,26 @@ export interface Env {
 }
 
 const MAX_REQ_BYTES = 16 * 1024;
+const SECURITY_HEADERS: Record<string, string> = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Content-Security-Policy":
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+};
+
+function withSecurityHeaders(res: Response): Response {
+  const headers = new Headers(res.headers);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
+    headers.set(k, v);
+  }
+  return new Response(res.body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers,
+  });
+}
 
 function jsonResponse(status: number, payload: unknown): Response {
   return new Response(serializeBigIntJson(payload), {
@@ -35,25 +55,55 @@ function jsonResponse(status: number, payload: unknown): Response {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
+      ...SECURITY_HEADERS,
     },
   });
 }
 
-async function readJsonBody(request: Request): Promise<Record<string, unknown>> {
+async function readJsonBody(request: Request): Promise<Record<string, unknown> | null> {
   const lenHeader = Number(request.headers.get("content-length"));
   if (Number.isFinite(lenHeader) && lenHeader > MAX_REQ_BYTES) {
-    throw new Error("Request body exceeded 16 KB");
+    try {
+      await request.body?.cancel();
+    } catch {
+      /* ignore */
+    }
+    return null;
   }
-  const text = await request.text();
-  if (new TextEncoder().encode(text).byteLength > MAX_REQ_BYTES) {
-    throw new Error("Request body exceeded 16 KB");
+  if (!request.body) return {};
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_REQ_BYTES) {
+      try {
+        await reader.cancel();
+      } catch {
+        /* ignore */
+      }
+      return null;
+    }
+    chunks.push(value);
   }
-  const trimmed = text.trim();
+  const buf = new Uint8Array(total);
+  let offset = 0;
+  for (const c of chunks) {
+    buf.set(c, offset);
+    offset += c.byteLength;
+  }
+  const trimmed = new TextDecoder().decode(buf).trim();
   if (!trimmed) return {};
-  const parsed: unknown = JSON.parse(trimmed);
-  return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-    ? (parsed as Record<string, unknown>)
-    : {};
+  try {
+    const parsed: unknown = JSON.parse(trimmed);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function handleWorkerRequest(
@@ -80,11 +130,9 @@ export async function handleWorkerRequest(
     }
 
     if (method === "POST" && url.pathname === "/api/quote/topup") {
-      let body: Record<string, unknown>;
-      try {
-        body = await readJsonBody(request);
-      } catch (err) {
-        return jsonResponse(400, { ok: false, error: err instanceof Error ? err.message : "Bad request" });
+      const body = await readJsonBody(request);
+      if (!body) {
+        return jsonResponse(400, { ok: false, error: "Invalid JSON request body or exceeded 16 KB limit." });
       }
       const amountUsd = typeof body.amountUsd === "string" ? body.amountUsd : "5.00";
       const micro = parseUsdToMicroUsdc(amountUsd);
@@ -115,11 +163,9 @@ export async function handleWorkerRequest(
     }
 
     if (method === "POST" && url.pathname === "/api/scaffold/preview") {
-      let body: Record<string, unknown>;
-      try {
-        body = await readJsonBody(request);
-      } catch (err) {
-        return jsonResponse(400, { ok: false, error: err instanceof Error ? err.message : "Bad request" });
+      const body = await readJsonBody(request);
+      if (!body) {
+        return jsonResponse(400, { ok: false, error: "Invalid JSON request body or exceeded 16 KB limit." });
       }
       try {
         const slug = String(body.slug || "").trim().toLowerCase();
@@ -129,8 +175,11 @@ export async function handleWorkerRequest(
         const files = buildProviderFiles({ slug, displayName, origin, topupPath });
         const cliCommand = `npm run scaffold -- --slug ${slug} --display "${displayName.replace(/"/g, "")}" --origin ${origin} --topup-path ${topupPath}`;
         return jsonResponse(200, { ok: true, slug, cliCommand, files });
-      } catch (err) {
-        return jsonResponse(400, { ok: false, error: err instanceof Error ? err.message : String(err) });
+      } catch {
+        return jsonResponse(400, {
+          ok: false,
+          error: "Invalid scaffold input: provide a valid lowercase slug, https origin, and path.",
+        });
       }
     }
 
@@ -154,10 +203,10 @@ export async function handleWorkerRequest(
 
     if (method === "GET" && url.pathname === "/one-pager") {
       const rewritten = new URL("/one-pager.html", url.origin);
-      return env.ASSETS.fetch(new Request(rewritten.toString(), request));
+      return withSecurityHeaders(await env.ASSETS.fetch(new Request(rewritten.toString(), request)));
     }
 
-    return env.ASSETS.fetch(request);
+    return withSecurityHeaders(await env.ASSETS.fetch(request));
   } catch (err) {
     console.error(
       JSON.stringify({

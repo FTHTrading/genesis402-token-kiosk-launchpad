@@ -22,6 +22,14 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC_DIR = path.join(ROOT, "public");
 const BENCHMARKS_FILE = path.join(ROOT, "data", "benchmarks-2026-12-17.json");
 const MAX_REQ_BYTES = 16 * 1024;
+const SECURITY_HEADERS: Record<string, string> = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Content-Security-Policy":
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+};
 
 export interface LaunchpadServerOptions {
   genesisOrigin?: string;
@@ -34,19 +42,21 @@ function sendJson(res: http.ServerResponse, status: number, payload: unknown) {
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
     connection: "close",
+    ...SECURITY_HEADERS,
   });
   res.end(serializeBigIntJson(payload));
 }
 
 function sendStatic(res: http.ServerResponse, filePath: string, contentType: string) {
   if (!fs.existsSync(filePath)) {
-    res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+    res.writeHead(404, { "content-type": "text/plain; charset=utf-8", ...SECURITY_HEADERS });
     return res.end("Not found");
   }
   res.writeHead(200, {
     "content-type": contentType,
     "cache-control": "no-store",
     connection: "close",
+    ...SECURITY_HEADERS,
   });
   res.end(fs.readFileSync(filePath));
 }
@@ -98,6 +108,9 @@ export function createServer(opts: LaunchpadServerOptions = {}): http.Server {
     if (method === "GET" && url.pathname === "/app.js") {
       return sendStatic(res, path.join(PUBLIC_DIR, "app.js"), "application/javascript; charset=utf-8");
     }
+    if (method === "GET" && url.pathname === "/one-pager.js") {
+      return sendStatic(res, path.join(PUBLIC_DIR, "one-pager.js"), "application/javascript; charset=utf-8");
+    }
 
     if (method === "GET" && url.pathname === "/api/status") {
       const [genesis402, tokenKiosk] = await Promise.all([
@@ -115,8 +128,8 @@ export function createServer(opts: LaunchpadServerOptions = {}): http.Server {
       let body: Record<string, unknown>;
       try {
         body = await readJsonBody(req);
-      } catch (err) {
-        return sendJson(res, 400, { ok: false, error: err instanceof Error ? err.message : "Bad request" });
+      } catch {
+        return sendJson(res, 400, { ok: false, error: "Invalid JSON request body or exceeded 16 KB limit." });
       }
       const amountUsd = typeof body.amountUsd === "string" ? body.amountUsd : "5.00";
       const micro = parseUsdToMicroUsdc(amountUsd);
@@ -148,8 +161,8 @@ export function createServer(opts: LaunchpadServerOptions = {}): http.Server {
       let body: Record<string, unknown>;
       try {
         body = await readJsonBody(req);
-      } catch (err) {
-        return sendJson(res, 400, { ok: false, error: err instanceof Error ? err.message : "Bad request" });
+      } catch {
+        return sendJson(res, 400, { ok: false, error: "Invalid JSON request body or exceeded 16 KB limit." });
       }
       try {
         const slug = String(body.slug || "").trim().toLowerCase();
@@ -159,8 +172,11 @@ export function createServer(opts: LaunchpadServerOptions = {}): http.Server {
         const files = buildProviderFiles({ slug, displayName, origin, topupPath });
         const cliCommand = `npm run scaffold -- --slug ${slug} --display "${displayName.replace(/"/g, "")}" --origin ${origin} --topup-path ${topupPath}`;
         return sendJson(res, 200, { ok: true, slug, cliCommand, files });
-      } catch (err) {
-        return sendJson(res, 400, { ok: false, error: err instanceof Error ? err.message : String(err) });
+      } catch {
+        return sendJson(res, 400, {
+          ok: false,
+          error: "Invalid scaffold input: provide a valid lowercase slug, https origin, and path.",
+        });
       }
     }
 
