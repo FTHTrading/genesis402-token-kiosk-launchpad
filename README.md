@@ -65,4 +65,4 @@ flowchart LR
 
 ## License
 
-MIT License — Copyright (c) 2026 UnyKorn LLC (`LICENSE`).
+Copyright (c) 2026 UnyKorn LLC (`LICENSE`). All rights reserved, see [LICENSE](LICENSE).

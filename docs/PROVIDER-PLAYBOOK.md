@@ -18,7 +18,7 @@ Or use **Panel 5 ("Automated Future Provider Scaffolder")** in the Launchpad web
 
 Generated structure in `generated/<slug>/` (or `--out <path>`):
 - `package.json` (`genesis402-<slug>`, zero runtime dependencies, `typecheck`, `build`, `test`, `test:live`, `prepack`)
-- `LICENSE` (MIT License, UnyKorn LLC)
+- `LICENSE` (all rights reserved, UnyKorn LLC)
 - `README.md` (with `Primary source` and `x402 only` documentation gates)
 - `tsconfig.json` / `tsconfig.build.json` (strict ESM + `.d.ts` output)
 - `src/money.ts` (integer-only `bigint` micro-USDC math)
