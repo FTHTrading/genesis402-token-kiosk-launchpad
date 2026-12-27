@@ -4,7 +4,7 @@
   "description": "1-click full-system documentation, live x402 contract launchpad, benchmark ledger, and automated provider scaffolder for Genesis402 x GAIB Token Kiosk.",
   "private": false,
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "UnyKorn LLC <kevan@unykorn.org>",
   "homepage": "https://genesis402.com",
   "repository": {
